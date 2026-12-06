@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -44,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rescuemesh.data.database.MessageEntity
@@ -115,12 +117,18 @@ fun IndividualChatScreen(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 8.dp)
+            ) {
                 Text(
                     text = peerName,
                     style = MaterialTheme.typography.titleMedium,
                     color = TextWhite,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -130,16 +138,20 @@ fun IndividualChatScreen(
                     )
                     Spacer(modifier = Modifier.width(5.dp))
                     Text(
-                        text = if (isDirectlyConnected) "Direct Peer Connection" else "Multi-Hop Ad-Hoc Route",
+                        text = if (isDirectlyConnected) "Direct Peer" else "Multi-Hop Route",
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (isDirectlyConnected) AccentMint else AccentLavender
+                        color = if (isDirectlyConnected) AccentMint else AccentLavender,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                     if (peerBattery > 0) {
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "· $peerBattery%",
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextMuted
+                            color = TextMuted,
+                            maxLines = 1
                         )
                     }
                 }
@@ -154,7 +166,8 @@ fun IndividualChatScreen(
                     text = peerId,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextMuted
+                    color = TextMuted,
+                    maxLines = 1
                 )
             }
         }
@@ -192,6 +205,7 @@ fun IndividualChatScreen(
                 ) {
                     Box(
                         modifier = Modifier
+                            .widthIn(max = 300.dp)
                             .clip(
                                 RoundedCornerShape(
                                     topStart = 16.dp,

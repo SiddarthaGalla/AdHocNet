@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -116,11 +117,16 @@ fun RescueMeshNavHost(
             .fillMaxSize()
             .background(MeshBackground)
     ) {
-        AnimatedContent(
-            targetState = currentRoute,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
-            label = "screenTransition"
-        ) { route ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+        ) {
+            AnimatedContent(
+                targetState = currentRoute,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "screenTransition"
+            ) { route ->
             when (route) {
                 ScreenRoute.Splash -> {
                     SplashScreen(
@@ -295,21 +301,22 @@ fun RescueMeshNavHost(
         }
 
         // Floating Bottom Navigation Bar (Rendered on primary screens)
-        if (isPrimaryTab) {
-            FloatingDockBottomNav(
-                currentTab = currentTab,
-                onTabSelected = { tab ->
-                    when (tab) {
-                        ScreenTab.HOME -> replaceTop(ScreenRoute.Home)
-                        ScreenTab.NEARBY -> navigateTo(ScreenRoute.Nearby)
-                        ScreenTab.SOS_ACTION -> navigateTo(ScreenRoute.Sos)
-                        ScreenTab.MESSAGES -> navigateTo(ScreenRoute.Messages)
-                        ScreenTab.TOPOLOGY_ANALYTICS -> navigateTo(ScreenRoute.Topology)
-                    }
-                },
-                modifier = Modifier.align(Alignment.BottomCenter),
-                hasEmergencyActive = emergencyMessages.isNotEmpty()
-            )
+            if (isPrimaryTab) {
+                FloatingDockBottomNav(
+                    currentTab = currentTab,
+                    onTabSelected = { tab ->
+                        when (tab) {
+                            ScreenTab.HOME -> replaceTop(ScreenRoute.Home)
+                            ScreenTab.NEARBY -> navigateTo(ScreenRoute.Nearby)
+                            ScreenTab.SOS_ACTION -> navigateTo(ScreenRoute.Sos)
+                            ScreenTab.MESSAGES -> navigateTo(ScreenRoute.Messages)
+                            ScreenTab.TOPOLOGY_ANALYTICS -> navigateTo(ScreenRoute.Topology)
+                        }
+                    },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    hasEmergencyActive = emergencyMessages.isNotEmpty()
+                )
+            }
         }
     }
 }

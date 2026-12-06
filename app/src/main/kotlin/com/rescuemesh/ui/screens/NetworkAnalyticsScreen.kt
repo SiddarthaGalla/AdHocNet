@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rescuemesh.analytics.NetworkAnalyticsState
@@ -57,7 +59,7 @@ fun NetworkAnalyticsScreen(
             .padding(horizontal = 20.dp)
     ) {
         item {
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Header Row
             Row(
@@ -83,7 +85,13 @@ fun NetworkAnalyticsScreen(
                     text = "✦ Performance Analytics",
                     style = MaterialTheme.typography.titleMedium,
                     color = AccentLavender,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp)
                 )
 
                 Box(modifier = Modifier.size(38.dp))
@@ -94,6 +102,8 @@ fun NetworkAnalyticsScreen(
             Text(
                 text = "Network Analytics Dashboard",
                 style = MaterialTheme.typography.displayMedium,
+                fontSize = 24.sp,
+                lineHeight = 30.sp,
                 color = TextWhite,
                 fontWeight = FontWeight.Bold
             )

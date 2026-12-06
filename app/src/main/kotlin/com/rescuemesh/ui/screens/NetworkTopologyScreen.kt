@@ -31,6 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rescuemesh.domain.models.PeerDevice
@@ -68,7 +70,7 @@ fun NetworkTopologyScreen(
             .background(MeshBackground)
             .padding(horizontal = 20.dp)
     ) {
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         // Header Row
         Row(
@@ -94,7 +96,13 @@ fun NetworkTopologyScreen(
                 text = "✦ Network Topology",
                 style = MaterialTheme.typography.titleMedium,
                 color = AccentLavender,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp)
             )
 
             Box(
@@ -106,7 +114,8 @@ fun NetworkTopologyScreen(
                     text = "${connectedPeers.size} PEERS",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AccentMint
+                    color = AccentMint,
+                    maxLines = 1
                 )
             }
         }
@@ -170,23 +179,32 @@ fun NetworkTopologyScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 10.dp)
+                    ) {
                         Text(
                             text = selectedPeer.displayName,
                             style = MaterialTheme.typography.titleMedium,
                             color = TextWhite,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "Node ID: ${selectedPeer.deviceId} · Direct Connection",
+                            text = "Node ID: ${selectedPeer.deviceId} · Direct",
                             style = MaterialTheme.typography.bodySmall,
-                            color = AccentMint
+                            color = AccentMint,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         if (selectedPeer.batteryPercent > 0) {
                             Text(
                                 text = "Reported Battery: ${selectedPeer.batteryPercent}%",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextMuted
+                                color = TextMuted,
+                                maxLines = 1
                             )
                         }
                     }
@@ -232,7 +250,7 @@ fun NetworkTopologyScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(80.dp))
+        Spacer(modifier = Modifier.height(96.dp))
     }
 }
 

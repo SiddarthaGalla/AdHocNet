@@ -39,6 +39,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rescuemesh.ui.components.MeshCard
@@ -74,8 +76,8 @@ fun DeviceSetupScreen(
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Comfortable top margin (not crowded at the very top)
-        Spacer(modifier = Modifier.height(48.dp))
+        // Comfortable top margin below safeDrawingPadding
+        Spacer(modifier = Modifier.height(24.dp))
 
         // 1. Sleek Layered RescueMesh Radar Logo
         Box(
@@ -230,7 +232,11 @@ fun DeviceSetupScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 10.dp)
+                ) {
                     Text(
                         text = "Assigned Node ID",
                         style = MaterialTheme.typography.bodySmall,
@@ -240,7 +246,9 @@ fun DeviceSetupScreen(
                         text = initialDeviceId,
                         style = MaterialTheme.typography.titleMedium,
                         color = AccentMint,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 

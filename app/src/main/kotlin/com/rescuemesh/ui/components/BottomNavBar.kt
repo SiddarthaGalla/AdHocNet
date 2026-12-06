@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -56,18 +57,19 @@ fun FloatingDockBottomNav(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         // Dock Background Pill
         Box(
             modifier = Modifier
+                .widthIn(max = 460.dp)
                 .fillMaxWidth()
                 .height(64.dp)
                 .clip(RoundedCornerShape(32.dp))
                 .background(MeshSurface)
                 .border(1.dp, MeshBorder, RoundedCornerShape(32.dp))
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 12.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().height(64.dp),

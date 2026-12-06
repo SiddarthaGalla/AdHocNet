@@ -30,6 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rescuemesh.data.database.ForwardingHistoryEntity
@@ -74,7 +76,7 @@ fun MessageRoutingDetailsScreen(
             .padding(horizontal = 20.dp)
     ) {
         item {
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Header
             Row(
@@ -100,7 +102,13 @@ fun MessageRoutingDetailsScreen(
                     text = "✦ Routing Analysis",
                     style = MaterialTheme.typography.titleMedium,
                     color = AccentLavender,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp)
                 )
 
                 Box(modifier = Modifier.size(38.dp))
@@ -111,6 +119,8 @@ fun MessageRoutingDetailsScreen(
             Text(
                 text = "Message Journey & Multi-Hop Path",
                 style = MaterialTheme.typography.displayMedium,
+                fontSize = 24.sp,
+                lineHeight = 30.sp,
                 color = TextWhite,
                 fontWeight = FontWeight.Bold
             )
@@ -164,19 +174,28 @@ fun MessageRoutingDetailsScreen(
 
                 MeshCard {
                     if (routeNodes.isEmpty()) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             Text(
                                 text = "${message.senderId} (Origin)",
                                 color = AccentLavender,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(text = "──>", color = AccentMint)
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "${message.destinationId} (Destination)",
+                                text = "${message.destinationId} (Dest)",
                                 color = TextWhite,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                         }
                     } else {
@@ -243,8 +262,17 @@ fun MessageRoutingDetailsScreen(
                 SectionHeader(number = 3, title = "Payload Content")
 
                 MeshCard {
+                    val displayContent = if (message.content.startsWith("ENC:")) {
+                        com.rescuemesh.utils.MeshCrypto.decryptDirectMessage(
+                            message.content,
+                            message.senderId,
+                            message.destinationId
+                        )
+                    } else {
+                        message.content
+                    }
                     Text(
-                        text = message.content,
+                        text = displayContent,
                         style = MaterialTheme.typography.bodyLarge,
                         color = TextWhite,
                         fontSize = 16.sp
@@ -276,17 +304,25 @@ fun MessageRoutingDetailsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 8.dp)
+                            ) {
                                 Text(
                                     text = "${rec.forwardedFrom} ──> ${rec.forwardedTo}",
                                     style = MaterialTheme.typography.titleSmall,
                                     color = TextWhite,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = "Hop #${rec.hopCount} · Status: ${rec.status}",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = AccentMint
+                                    color = AccentMint,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             Text(
@@ -312,10 +348,25 @@ private fun DetailRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 3.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top
     ) {
-        Text(text = label, style = MaterialTheme.typography.bodySmall, color = TextMuted)
-        Text(text = value, style = MaterialTheme.typography.bodySmall, color = TextWhite, fontWeight = FontWeight.SemiBold)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = TextMuted,
+            modifier = Modifier
+                .weight(0.4f)
+                .padding(end = 8.dp)
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall,
+            color = TextWhite,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(0.6f)
+        )
     }
 }

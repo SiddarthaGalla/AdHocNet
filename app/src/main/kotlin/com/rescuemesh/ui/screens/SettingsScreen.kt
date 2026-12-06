@@ -38,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rescuemesh.domain.models.TransportType
@@ -79,7 +81,7 @@ fun SettingsScreen(
             .padding(horizontal = 20.dp)
     ) {
         item {
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Header Row
             Row(
@@ -105,7 +107,13 @@ fun SettingsScreen(
                     text = "✦ Mesh Settings",
                     style = MaterialTheme.typography.titleMedium,
                     color = AccentLavender,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp)
                 )
 
                 IconButton(
@@ -128,6 +136,8 @@ fun SettingsScreen(
             Text(
                 text = "Settings & Parameters",
                 style = MaterialTheme.typography.displayMedium,
+                fontSize = 24.sp,
+                lineHeight = 30.sp,
                 color = TextWhite,
                 fontWeight = FontWeight.Bold
             )
@@ -226,7 +236,11 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 12.dp)
+                    ) {
                         Text(
                             text = "Auto-Accept Peer Links",
                             style = MaterialTheme.typography.titleMedium,
@@ -255,7 +269,11 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 12.dp)
+                    ) {
                         Text(
                             text = "Emergency Sound Alerts",
                             style = MaterialTheme.typography.titleMedium,

@@ -39,6 +39,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rescuemesh.data.database.MessageEntity
@@ -83,7 +85,7 @@ fun EmergencyMessagingScreen(
             .padding(horizontal = 20.dp)
     ) {
         item {
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Header
             Row(
@@ -94,8 +96,15 @@ fun EmergencyMessagingScreen(
                 Text(
                     text = "Emergency Channel",
                     style = MaterialTheme.typography.displayMedium,
+                    fontSize = 22.sp,
+                    lineHeight = 28.sp,
                     color = TextWhite,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 10.dp)
                 )
 
                 PillButton(
@@ -163,7 +172,8 @@ fun EmergencyMessagingScreen(
                         Text(
                             text = "Broadcast an emergency alert or send a chat to start.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextSubtle
+                            color = TextSubtle,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
@@ -184,7 +194,12 @@ fun EmergencyMessagingScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 8.dp)
+                            ) {
                                 Box(
                                     modifier = Modifier
                                         .size(36.dp)
@@ -205,12 +220,16 @@ fun EmergencyMessagingScreen(
                                         text = msg.senderName,
                                         style = MaterialTheme.typography.titleMedium,
                                         color = TextWhite,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = "${dateFormat.format(Date(msg.timestamp))} · ${msg.senderId}",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = TextMuted
+                                        color = TextMuted,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -235,8 +254,18 @@ fun EmergencyMessagingScreen(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
+                        val displayContent = if (msg.content.startsWith("ENC:")) {
+                            com.rescuemesh.utils.MeshCrypto.decryptDirectMessage(
+                                msg.content,
+                                msg.senderId,
+                                msg.destinationId
+                            )
+                        } else {
+                            msg.content
+                        }
+
                         Text(
-                            text = msg.content,
+                            text = displayContent,
                             style = MaterialTheme.typography.bodyLarge,
                             color = TextWhite,
                             fontSize = 15.sp
@@ -249,7 +278,12 @@ fun EmergencyMessagingScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 8.dp)
+                            ) {
                                 val statusIcon = when (msg.deliveryStatus) {
                                     "DELIVERED" -> Icons.Default.DoneAll
                                     "PENDING_STORE_FORWARD" -> Icons.Default.HourglassTop
@@ -266,7 +300,9 @@ fun EmergencyMessagingScreen(
                                     text = msg.deliveryStatus,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = TextSubtle,
-                                    fontSize = 11.sp
+                                    fontSize = 11.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
 

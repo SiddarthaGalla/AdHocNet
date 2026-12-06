@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rescuemesh.domain.models.EmergencyCategory
@@ -90,7 +91,7 @@ fun SosEmergencyScreen(
             .padding(horizontal = 20.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         // Top Row
         Row(
@@ -134,6 +135,8 @@ fun SosEmergencyScreen(
         Text(
             text = "Broadcast Emergency SOS",
             style = MaterialTheme.typography.displayMedium,
+            fontSize = 24.sp,
+            lineHeight = 30.sp,
             color = TextWhite,
             fontWeight = FontWeight.Bold
         )
@@ -208,7 +211,12 @@ fun SosEmergencyScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 10.dp)
+                    ) {
                         Text(text = cat.icon, fontSize = 22.sp)
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
@@ -216,12 +224,16 @@ fun SosEmergencyScreen(
                                 text = cat.label,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = TextWhite,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = "Code: ${cat.name}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = if (isSelected) AccentEmergency else TextSubtle
+                                color = if (isSelected) AccentEmergency else TextSubtle,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }

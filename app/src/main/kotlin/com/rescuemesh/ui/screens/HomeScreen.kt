@@ -34,6 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rescuemesh.data.database.MessageEntity
@@ -82,7 +84,7 @@ fun HomeScreen(
             .padding(horizontal = 20.dp)
     ) {
         item {
-            Spacer(modifier = Modifier.height(30.dp))
+            Spacer(modifier = Modifier.height(14.dp))
 
             // 1. Top Bar (Matching design reference header: Pill on left, Bell & Avatar on right)
             Row(
@@ -175,8 +177,12 @@ fun HomeScreen(
                 Text(
                     text = "${connectedPeers.size} Connected Peers",
                     style = MaterialTheme.typography.displayLarge,
+                    fontSize = 26.sp,
+                    lineHeight = 32.sp,
                     color = TextWhite,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -195,7 +201,7 @@ fun HomeScreen(
             // 3. 2x2 Grid Stat Cards (Matching CashPilot "Cash" and "Investments" tiles)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 StatTile(
                     title = "Discovered",
@@ -220,11 +226,11 @@ fun HomeScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 StatTile(
                     title = "Local Device",
@@ -273,7 +279,12 @@ fun HomeScreen(
                     text = "Recent Mesh Messages",
                     style = MaterialTheme.typography.headlineMedium,
                     color = TextWhite,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
                 )
 
                 Box(
@@ -312,7 +323,8 @@ fun HomeScreen(
                         Text(
                             text = "Connect to nearby devices or trigger an SOS broadcast to test.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextSubtle
+                            color = TextSubtle,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
@@ -350,13 +362,16 @@ fun HomeScreen(
 
                             Spacer(modifier = Modifier.width(12.dp))
 
-                            Column {
+                            Column(modifier = Modifier.padding(end = 8.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         text = message.senderName,
                                         style = MaterialTheme.typography.titleSmall,
                                         color = TextWhite,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
                                     )
                                     if (message.messageType == "EMERGENCY_SOS") {
                                         Spacer(modifier = Modifier.width(6.dp))
@@ -374,11 +389,25 @@ fun HomeScreen(
                                         }
                                     }
                                 }
+                                val previewContent = if (message.content.startsWith("ENC:")) {
+                                    if (message.senderId == localDeviceId || message.destinationId == localDeviceId) {
+                                        com.rescuemesh.utils.MeshCrypto.decryptDirectMessage(
+                                            message.content,
+                                            message.senderId,
+                                            message.destinationId
+                                        )
+                                    } else {
+                                        "🔒 Encrypted Relay Packet"
+                                    }
+                                } else {
+                                    message.content
+                                }
                                 Text(
-                                    text = message.content,
+                                    text = previewContent,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = TextMuted,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
@@ -389,13 +418,15 @@ fun HomeScreen(
                                     text = "${message.hopCount} hop(s)",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = AccentMint,
-                                    fontWeight = FontWeight.SemiBold
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1
                                 )
                                 Text(
-                                    text = message.deliveryStatus,
+                                    text = message.deliveryStatus.replace("_STORE_FORWARD", ""),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = TextSubtle,
-                                    fontSize = 10.sp
+                                    fontSize = 10.sp,
+                                    maxLines = 1
                                 )
                             }
                             Spacer(modifier = Modifier.width(6.dp))

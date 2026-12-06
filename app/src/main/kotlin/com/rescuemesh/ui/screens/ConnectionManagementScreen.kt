@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rescuemesh.data.database.ConnectionHistoryEntity
@@ -75,7 +76,7 @@ fun ConnectionManagementScreen(
             .padding(horizontal = 20.dp)
     ) {
         item {
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -110,6 +111,8 @@ fun ConnectionManagementScreen(
             Text(
                 text = "Connection Transport Manager",
                 style = MaterialTheme.typography.displayMedium,
+                fontSize = 24.sp,
+                lineHeight = 30.sp,
                 color = TextWhite,
                 fontWeight = FontWeight.Bold
             )
@@ -154,12 +157,16 @@ fun ConnectionManagementScreen(
                             text = "Nearby P2P",
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
-                            color = if (isNearby) OnAccentLavender else TextWhite
+                            color = if (isNearby) OnAccentLavender else TextWhite,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "P2P_CLUSTER Multi-Link",
                             fontSize = 11.sp,
-                            color = if (isNearby) OnAccentLavender.copy(alpha = 0.8f) else TextSubtle
+                            color = if (isNearby) OnAccentLavender.copy(alpha = 0.8f) else TextSubtle,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -187,12 +194,16 @@ fun ConnectionManagementScreen(
                             text = "Wi-Fi Direct",
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
-                            color = if (isWifiDirect) OnAccentMint else TextWhite
+                            color = if (isWifiDirect) OnAccentMint else TextWhite,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "Direct Socket TCP",
                             fontSize = 11.sp,
-                            color = if (isWifiDirect) OnAccentMint.copy(alpha = 0.8f) else TextSubtle
+                            color = if (isWifiDirect) OnAccentMint.copy(alpha = 0.8f) else TextSubtle,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -223,22 +234,32 @@ fun ConnectionManagementScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 10.dp)
+                        ) {
                             Text(
                                 text = peer.displayName,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = TextWhite,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = "ID: ${peer.deviceId} · Endpoint: ${peer.endpointId}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextMuted
+                                color = TextMuted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = "Transport: ${peer.transportType.name}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = AccentMint
+                                color = AccentMint,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
 
@@ -280,25 +301,34 @@ fun ConnectionManagementScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp)
+                        ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = event.eventType,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (event.eventType == "CONNECTED") AccentMint else if (event.eventType == "DISCONNECTED") AccentEmergency else AccentLavender
+                                    color = if (event.eventType == "CONNECTED") AccentMint else if (event.eventType == "DISCONNECTED") AccentEmergency else AccentLavender,
+                                    maxLines = 1
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = event.peerName,
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = TextWhite
+                                    color = TextWhite,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             Text(
                                 text = "Peer ID: ${event.peerId} · ${event.transportType}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextSubtle
+                                color = TextSubtle,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
 

@@ -43,6 +43,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rescuemesh.data.database.MessageEntity
@@ -99,7 +101,7 @@ fun MessageHistoryScreen(
             .padding(horizontal = 20.dp)
     ) {
         item {
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Top Header
             Row(
@@ -125,7 +127,13 @@ fun MessageHistoryScreen(
                     text = "✦ Room Database",
                     style = MaterialTheme.typography.titleMedium,
                     color = AccentLavender,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp)
                 )
 
                 IconButton(
@@ -148,6 +156,8 @@ fun MessageHistoryScreen(
             Text(
                 text = "Message History & Store Archive",
                 style = MaterialTheme.typography.displayMedium,
+                fontSize = 24.sp,
+                lineHeight = 30.sp,
                 color = TextWhite,
                 fontWeight = FontWeight.Bold
             )
@@ -216,7 +226,8 @@ fun MessageHistoryScreen(
                         Text(
                             text = "Messages will be archived here as they are transmitted and received.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = TextSubtle
+                            color = TextSubtle,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }
@@ -235,34 +246,55 @@ fun MessageHistoryScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp)
+                        ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = if (isSos) "🚨 ${msg.senderName}" else "💬 ${msg.senderName}",
                                     style = MaterialTheme.typography.titleSmall,
                                     color = TextWhite,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "-> ${msg.destinationId}",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = TextSubtle
+                                    color = TextSubtle,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             Spacer(modifier = Modifier.height(2.dp))
+                            val displayContent = if (msg.content.startsWith("ENC:")) {
+                                com.rescuemesh.utils.MeshCrypto.decryptDirectMessage(
+                                    msg.content,
+                                    msg.senderId,
+                                    msg.destinationId
+                                )
+                            } else {
+                                msg.content
+                            }
                             Text(
-                                text = msg.content,
+                                text = displayContent,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = TextMuted,
-                                maxLines = 2
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "${dateFormat.format(Date(msg.timestamp))} · ${msg.hopCount} hops · ${msg.deliveryStatus}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (msg.deliveryStatus == "DELIVERED") AccentMint else AccentLavender,
-                                fontSize = 10.sp
+                                fontSize = 10.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
 

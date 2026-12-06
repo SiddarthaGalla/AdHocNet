@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.rescuemesh.domain.models.PeerDevice
 import com.rescuemesh.domain.routing.RouteEntry
 import com.rescuemesh.ui.theme.AccentEmergency
@@ -73,7 +75,7 @@ fun TopologyVisualizer(
 
                     // Check if self tapped
                     val distSelf = (offset - Offset(centerX, centerY)).getDistance()
-                    if (distSelf < 45f) {
+                    if (distSelf < 32.dp.toPx()) {
                         onNodeSelected(selfId)
                         return@detectTapGestures
                     }
@@ -81,14 +83,14 @@ fun TopologyVisualizer(
                     // Check connected peers
                     val peerCount = connectedPeers.size
                     if (peerCount > 0) {
-                        val radius = minOf(size.width, size.height) * 0.36f
+                        val radius = minOf(size.width, size.height) * 0.30f
                         val angleStep = (2 * Math.PI) / peerCount
                         connectedPeers.forEachIndexed { index, peer ->
                             val angle = index * angleStep - (Math.PI / 2)
                             val px = centerX + (radius * cos(angle)).toFloat()
                             val py = centerY + (radius * sin(angle)).toFloat()
                             val dist = (offset - Offset(px, py)).getDistance()
-                            if (dist < 40f) {
+                            if (dist < 28.dp.toPx()) {
                                 onNodeSelected(peer.deviceId)
                                 return@detectTapGestures
                             }
@@ -186,31 +188,31 @@ fun TopologyVisualizer(
             val pos = nodePositions[route.destinationId] ?: return@forEach
             drawCircle(
                 color = NodeColorPeerHop2.copy(alpha = 0.2f),
-                radius = 24f,
+                radius = 16.dp.toPx(),
                 center = pos
             )
             drawCircle(
                 color = NodeColorPeerHop2,
-                radius = 16f,
+                radius = 11.dp.toPx(),
                 center = pos
             )
             drawCircle(
                 color = Color.Black,
-                radius = 16f,
+                radius = 11.dp.toPx(),
                 center = pos,
-                style = Stroke(width = 2f)
+                style = Stroke(width = 1.5.dp.toPx())
             )
 
             val textPaint = android.graphics.Paint().apply {
                 color = android.graphics.Color.WHITE
-                textSize = 24f
+                textSize = 11.sp.toPx()
                 textAlign = android.graphics.Paint.Align.CENTER
                 isFakeBoldText = true
             }
             drawContext.canvas.nativeCanvas.drawText(
                 "${route.destinationId.take(8)} (${route.hopDistance}h)",
                 pos.x,
-                pos.y + 38f,
+                pos.y + 22.dp.toPx(),
                 textPaint
             )
         }
@@ -222,26 +224,26 @@ fun TopologyVisualizer(
             // Glow / ring
             drawCircle(
                 color = NodeColorPeerDirect.copy(alpha = 0.2f),
-                radius = 28f,
+                radius = 18.dp.toPx(),
                 center = pos
             )
             // Main node circle
             drawCircle(
                 color = NodeColorPeerDirect,
-                radius = 18f,
+                radius = 12.dp.toPx(),
                 center = pos
             )
             drawCircle(
                 color = Color.Black,
-                radius = 18f,
+                radius = 12.dp.toPx(),
                 center = pos,
-                style = Stroke(width = 2.5f)
+                style = Stroke(width = 1.5.dp.toPx())
             )
 
             // Peer label
             val textPaint = android.graphics.Paint().apply {
                 color = android.graphics.Color.WHITE
-                textSize = 28f
+                textSize = 12.sp.toPx()
                 textAlign = android.graphics.Paint.Align.CENTER
                 isFakeBoldText = true
             }
@@ -250,7 +252,7 @@ fun TopologyVisualizer(
             drawContext.canvas.nativeCanvas.drawText(
                 "${peer.nickname}$batteryLabel",
                 pos.x,
-                pos.y + 42f,
+                pos.y + 26.dp.toPx(),
                 textPaint
             )
         }
@@ -259,35 +261,35 @@ fun TopologyVisualizer(
         // Pulsing radar wave around self
         drawCircle(
             color = if (hasActiveEmergency) AccentEmergency.copy(alpha = 1f - pulseProgress) else AccentLavender.copy(alpha = (1f - pulseProgress) * 0.6f),
-            radius = 26f + (pulseProgress * 38f),
+            radius = 16.dp.toPx() + (pulseProgress * 24.dp.toPx()),
             center = Offset(centerX, centerY),
-            style = Stroke(width = 2.5f)
+            style = Stroke(width = 1.5.dp.toPx())
         )
 
         // Center Node Core
         drawCircle(
             color = if (hasActiveEmergency) NodeColorEmergency else NodeColorSelf,
-            radius = 26f,
+            radius = 16.dp.toPx(),
             center = Offset(centerX, centerY)
         )
         drawCircle(
             color = Color.White,
-            radius = 26f,
+            radius = 16.dp.toPx(),
             center = Offset(centerX, centerY),
-            style = Stroke(width = 3f)
+            style = Stroke(width = 2.dp.toPx())
         )
 
         // Center Node Label
         val selfPaint = android.graphics.Paint().apply {
             color = android.graphics.Color.WHITE
-            textSize = 32f
+            textSize = 13.sp.toPx()
             textAlign = android.graphics.Paint.Align.CENTER
             isFakeBoldText = true
         }
         drawContext.canvas.nativeCanvas.drawText(
             "$selfName (You · $selfBattery%)",
             centerX,
-            centerY + 54f,
+            centerY + 34.dp.toPx(),
             selfPaint
         )
     }

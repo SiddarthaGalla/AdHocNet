@@ -36,6 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rescuemesh.domain.models.PeerConnectionState
@@ -76,7 +78,7 @@ fun NearbyDevicesScreen(
             .padding(horizontal = 20.dp)
     ) {
         item {
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // Top Row
             Row(
@@ -127,6 +129,8 @@ fun NearbyDevicesScreen(
             Text(
                 text = "Nearby Peer Discovery",
                 style = MaterialTheme.typography.displayMedium,
+                fontSize = 24.sp,
+                lineHeight = 30.sp,
                 color = TextWhite,
                 fontWeight = FontWeight.Bold
             )
@@ -148,7 +152,11 @@ fun NearbyDevicesScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 12.dp)
+                    ) {
                         Text(
                             text = "Advertise Availability",
                             style = MaterialTheme.typography.titleMedium,
@@ -177,7 +185,11 @@ fun NearbyDevicesScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 12.dp)
+                    ) {
                         Text(
                             text = "Discover Nearby Peers",
                             style = MaterialTheme.typography.titleMedium,
@@ -220,55 +232,87 @@ fun NearbyDevicesScreen(
         } else {
             items(connectedPeers) { peer ->
                 MeshCard(modifier = Modifier.padding(vertical = 5.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = 8.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .background(AccentMint.copy(alpha = 0.2f), CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = "Connected",
+                                        tint = AccentMint,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = peer.displayName,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = TextWhite,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = "${peer.deviceId} · Direct Link",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = AccentMint,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+
                             Box(
                                 modifier = Modifier
-                                    .size(38.dp)
-                                    .background(AccentMint.copy(alpha = 0.2f), CircleShape),
-                                contentAlignment = Alignment.Center
+                                    .background(AccentMint.copy(alpha = 0.16f), RoundedCornerShape(10.dp))
+                                    .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.CheckCircle,
-                                    contentDescription = "Connected",
-                                    tint = AccentMint,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
                                 Text(
-                                    text = peer.displayName,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = TextWhite,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = "${peer.deviceId} · Direct Link",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = AccentMint
+                                    text = "ACTIVE",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = AccentMint,
+                                    maxLines = 1
                                 )
                             }
                         }
 
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
                             PillButton(
                                 text = "Chat",
                                 onClick = { onNavigateToChat(peer.deviceId) },
                                 backgroundColor = AccentLavender,
-                                textColor = OnAccentLavender
+                                textColor = OnAccentLavender,
+                                modifier = Modifier.weight(1f)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
                             PillButton(
                                 text = "Disconnect",
                                 onClick = { onDisconnectPeer(peer.endpointId) },
                                 backgroundColor = MeshSurfaceElevated,
                                 textColor = AccentEmergency,
-                                borderColor = MeshBorder
+                                borderColor = MeshBorder,
+                                modifier = Modifier.weight(1f)
                             )
                         }
                     }
@@ -307,7 +351,8 @@ fun NearbyDevicesScreen(
                             Text(
                                 text = "Ensure other Android devices have RescueMesh open.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextSubtle
+                                color = TextSubtle,
+                                textAlign = TextAlign.Center
                             )
                         } else {
                             Text(
@@ -334,7 +379,12 @@ fun NearbyDevicesScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 10.dp)
+                        ) {
                             Box(
                                 modifier = Modifier
                                     .size(38.dp)
@@ -354,12 +404,16 @@ fun NearbyDevicesScreen(
                                     text = peer.displayName,
                                     style = MaterialTheme.typography.titleMedium,
                                     color = TextWhite,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     text = "${peer.deviceId} · Signal: ${peer.rssiOrSignal}",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = TextMuted
+                                    color = TextMuted,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }

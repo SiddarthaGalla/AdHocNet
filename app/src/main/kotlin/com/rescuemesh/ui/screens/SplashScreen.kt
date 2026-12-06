@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rescuemesh.ui.theme.AccentLavender
@@ -49,7 +51,8 @@ fun SplashScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MeshBackground),
+            .background(MeshBackground)
+            .padding(horizontal = 24.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -84,7 +87,8 @@ fun SplashScreen(
             Text(
                 text = "Off-Grid Ad-Hoc Emergency Network",
                 style = MaterialTheme.typography.bodyMedium,
-                color = AccentMint
+                color = AccentMint,
+                textAlign = TextAlign.Center
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -92,7 +96,8 @@ fun SplashScreen(
             Text(
                 text = "Multi-Hop Routing · P2P Mesh · Offline Store & Forward",
                 style = MaterialTheme.typography.bodySmall,
-                color = TextMuted
+                color = TextMuted,
+                textAlign = TextAlign.Center
             )
         }
     }

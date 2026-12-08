@@ -44,20 +44,24 @@ All interface previews and device showcase renders are stored in the [`ui_images
    - **Loop Suppression**: Dual-layer loop prevention combining an in-memory `seenMessageIds` cache with traversal path inspection (`routeHistory: List<String>`).
    - **Dynamic Route Announcements**: Nodes broadcast `ROUTING_ANNOUNCE` control messages upon link changes to advertise reachable peers and hop distances.
    - **Reverse Delivery Acknowledgements (`DELIVERY_ACK`)**: Destination nodes dispatch paired ACKs back toward the original sender, updating message status to `DELIVERED`.
+   - **Battery-Aware Smart Routing**: Scores candidate paths using hop count + peer battery telemetry, autonomously avoiding `< 15%` battery relays whenever healthier paths exist to prevent network exhaustion.
 
-3. **End-to-End Encrypted Direct Chat (`MeshCrypto`)**
-   - Direct `CHAT` payloads are encrypted with `AES/GCM/NoPadding` (`ENC:<iv>:<ciphertext>`) using deterministic peer-pair SHA-256 derived keys (`MeshCrypto.kt`), so intermediate relay nodes forward the routing envelope without reading private message contents.
+3. **End-to-End Encrypted Chat & PTT Offline Voice Notes (`MeshCrypto`, `AudioVoiceManager`)**
+   - Direct `CHAT` and `VOICE_MEMO` payloads are encrypted with `AES/GCM/NoPadding` (`ENC:<iv>:<ciphertext>`) using deterministic peer-pair SHA-256 derived keys (`MeshCrypto.kt`), so intermediate relay nodes forward the routing envelope without reading private message contents.
+   - **Push-to-Talk (PTT) Offline Voice Notes**: Record compact AAC/MPEG-4 voice memos (up to 10s) right inside the unified WhatsApp-style chronological chat screen, transmit over the ad hoc mesh, and play them back completely offline with live waveform & `Received` / `Delivered ✓✓` receipts.
    - `EMERGENCY_SOS` broadcasts remain plaintext so every responder in range can immediately read and display urgent alerts.
 
 4. **Autonomous Store-and-Forward Mechanism**
    - Unreachable or disconnected outgoing/relay messages are persisted in the local Room SQLite database with status `PENDING_STORE_FORWARD`.
    - When new peer connections are established, `RoutingEngine.triggerStoreAndForward()` automatically re-evaluates and forwards queued packets.
 
-5. **Real-Time Network Topology Visualizer**
+5. **Real-Time Network Topology & Offline Tactical Radar Grid Map**
    - Custom Jetpack Compose `Canvas` (`TopologyVisualizer.kt`) rendering connected peers and multi-hop routes from live state with pulsing rings, dashed link edges, and animated packet particles.
+   - **Offline Tactical Radar Grid Map (`TacticalRadarScreen.kt`)**: Zero-internet radar view with concentric distance rings (`50m`, `100m`, `250m`, `500m` / `2km`), compass rose, live responder pins, and pulsing crimson SOS distress pins plotted via Haversine distance & bearing.
 
-6. **Hardware Telemetry, Foreground Service & Analytics**
-   - Real-time `BatteryManager` monitoring (`DeviceMonitor.kt`) with explicit `BATTERY_INFO` peer telemetry sharing.
+6. **Hardware Telemetry, Offline GPS, Foreground Service & Analytics**
+   - **Offline GPS Coordinates in SOS (`OfflineLocationProvider.kt`)**: Uses hardware `LocationManager` (GPS/Passive providers, zero internet required) to attach exact latitude, longitude, and elevation (altitude) automatically to SOS distress beacons and location beacons.
+   - Real-time `BatteryManager` monitoring (`DeviceMonitor.kt`) with `BATTERY_INFO` peer telemetry sharing.
    - Persistent `MeshService` foreground service (`connectedDevice` type) holding a partial wake lock and live peer count notification.
    - Real analytics (`AnalyticsManager.kt`) computed from Room DAOs:
      - `Message Delivery Rate (%) = (Delivered Messages / Sent Messages) × 100`
@@ -116,14 +120,16 @@ app/src/main/
     │   │   └── TopologyVisualizer.kt     # Canvas with animated pulsing nodes & packet flows
     │   ├── main/
     │   │   └── RescueMeshViewModel.kt    # Central MVVM ViewModel
-    │   ├── screens/                      # All 14 Jetpack Compose screens
+    │   ├── screens/                      # All 15 Jetpack Compose screens (including TacticalRadarScreen)
     │   └── theme/                        # Dark theme palette, Material 3 theme & typography
     ├── utils/
+    │   ├── AudioVoiceManager.kt          # Offline PTT AAC voice memo recorder & player
     │   ├── DeviceMonitor.kt              # BatteryManager receiver & hardware info
     │   ├── EmergencyNotificationManager.kt # Heads-up notification channels & audio alerts
-    │   └── MeshCrypto.kt                 # AES/GCM end-to-end encryption helper
+    │   ├── MeshCrypto.kt                 # AES/GCM end-to-end encryption helper
+    │   └── OfflineLocationProvider.kt    # Hardware GPS & Haversine distance/bearing math
     ├── MainActivity.kt                   # Runtime permissions & Compose entry point
-    ├── Navigation.kt                     # Backstack routing host for all 14 screens
+    ├── Navigation.kt                     # Backstack routing host for all 15 screens
     └── RescueMeshApp.kt                  # Application class & singleton initialization
 ```
 

@@ -38,6 +38,7 @@ import com.rescuemesh.ui.screens.NetworkTopologyScreen
 import com.rescuemesh.ui.screens.SettingsScreen
 import com.rescuemesh.ui.screens.SosEmergencyScreen
 import com.rescuemesh.ui.screens.SplashScreen
+import com.rescuemesh.ui.screens.TacticalRadarScreen
 import com.rescuemesh.ui.theme.MeshBackground
 
 sealed class ScreenRoute {
@@ -48,6 +49,7 @@ sealed class ScreenRoute {
     object Sos : ScreenRoute()
     object Messages : ScreenRoute()
     object Topology : ScreenRoute()
+    object TacticalRadar : ScreenRoute()
     object Analytics : ScreenRoute()
     object ConnectionManager : ScreenRoute()
     object MessageHistory : ScreenRoute()
@@ -63,8 +65,11 @@ fun RescueMeshNavHost(
 ) {
     val profile by viewModel.profile.collectAsState()
     val batteryState by viewModel.batteryState.collectAsState()
+    val locationState by viewModel.locationState.collectAsState()
     val connectedPeersMap by viewModel.connectedPeers.collectAsState()
     val discoveredPeersMap by viewModel.discoveredPeers.collectAsState()
+    val knownPeers by viewModel.knownPeers.collectAsState()
+    val peerBatteries by viewModel.peerBatteries.collectAsState()
     val isAdvertising by viewModel.isAdvertising.collectAsState()
     val isDiscovering by viewModel.isDiscovering.collectAsState()
     val allMessages by viewModel.allMessages.collectAsState()
@@ -74,8 +79,20 @@ fun RescueMeshNavHost(
     val networkEdges by viewModel.networkEdges.collectAsState()
     val analyticsState by viewModel.analyticsState.collectAsState()
     val selectedTransport by viewModel.selectedTransport.collectAsState()
+    val isRecordingVoice by viewModel.isRecordingVoice.collectAsState()
+    val recordingSeconds by viewModel.recordingSeconds.collectAsState()
+    val playingVoiceMessageId by viewModel.playingVoiceMessageId.collectAsState()
 
-    val connectedList = connectedPeersMap.values.toList()
+    val connectedList = connectedPeersMap.values.map { peer ->
+        val liveBat = peerBatteries[peer.deviceId] ?: peer.batteryPercent
+        val dbPeer = knownPeers.find { it.deviceId == peer.deviceId }
+        peer.copy(
+            batteryPercent = if (liveBat > 0) liveBat else (dbPeer?.batteryPercent ?: -1),
+            latitude = peer.latitude ?: dbPeer?.latitude,
+            longitude = peer.longitude ?: dbPeer?.longitude,
+            altitude = peer.altitude ?: dbPeer?.altitude
+        )
+    }
     val discoveredList = discoveredPeersMap.values.toList()
 
     var backStack by remember { mutableStateOf<List<ScreenRoute>>(listOf(ScreenRoute.Splash)) }
@@ -168,6 +185,7 @@ fun RescueMeshNavHost(
                         onNavigateToDiscovery = { navigateTo(ScreenRoute.Nearby) },
                         onNavigateToSos = { navigateTo(ScreenRoute.Sos) },
                         onNavigateToTopology = { navigateTo(ScreenRoute.Topology) },
+                        onNavigateToRadar = { navigateTo(ScreenRoute.TacticalRadar) },
                         onNavigateToChat = { peerId -> navigateTo(ScreenRoute.Chat(peerId)) },
                         onNavigateToSettings = { navigateTo(ScreenRoute.Settings) },
                         onNavigateToMessageDetails = { msgId -> navigateTo(ScreenRoute.MessageRouting(msgId)) }
@@ -207,12 +225,29 @@ fun RescueMeshNavHost(
                         edges = networkEdges,
                         routes = viewModel.getKnownRoutes(),
                         onNavigateBack = { popBack() },
+                        onNavigateToChat = { peerId -> navigateTo(ScreenRoute.Chat(peerId)) },
+                        onNavigateToRadar = { navigateTo(ScreenRoute.TacticalRadar) }
+                    )
+                }
+
+                ScreenRoute.TacticalRadar -> {
+                    TacticalRadarScreen(
+                        selfId = profile.deviceId,
+                        selfName = profile.nickname,
+                        localLocation = locationState,
+                        connectedPeers = connectedList,
+                        knownPeers = knownPeers,
+                        emergencyMessages = emergencyMessages,
+                        onRefreshGps = { viewModel.refreshOfflineLocation() },
+                        onNavigateBack = { popBack() },
                         onNavigateToChat = { peerId -> navigateTo(ScreenRoute.Chat(peerId)) }
                     )
                 }
 
                 ScreenRoute.Sos -> {
                     SosEmergencyScreen(
+                        localLocation = locationState,
+                        onRefreshGps = { viewModel.refreshOfflineLocation() },
                         onBroadcastSos = { cat, note ->
                             viewModel.broadcastEmergencySos(cat, note)
                         },
@@ -221,20 +256,40 @@ fun RescueMeshNavHost(
                 }
 
                 is ScreenRoute.Chat -> {
-                    val peer = connectedList.find { it.deviceId == route.peerId }
+                    val livePeer = connectedList.find { it.deviceId == route.peerId }
+                    val dbPeer = knownPeers.find { it.deviceId == route.peerId }
+                    val resolvedName = livePeer?.displayName ?: dbPeer?.displayName ?: "Peer ${route.peerId}"
+                    val resolvedBattery = livePeer?.batteryPercent?.takeIf { it > 0 } ?: dbPeer?.batteryPercent ?: -1
+
+                    // WhatsApp-style unified chronological thread: all direct chats, voice notes, and peer SOS in one chat
                     val conversation = allMessages.filter {
-                        (it.senderId == route.peerId && it.destinationId == profile.deviceId) ||
+                        (it.senderId == route.peerId && (it.destinationId == profile.deviceId || it.destinationId == "BROADCAST")) ||
                         (it.senderId == profile.deviceId && it.destinationId == route.peerId)
-                    }
+                    }.sortedBy { it.timestamp }
 
                     IndividualChatScreen(
                         peerId = route.peerId,
-                        peerName = peer?.displayName ?: "Peer ${route.peerId}",
-                        peerBattery = peer?.batteryPercent ?: -1,
-                        isDirectlyConnected = peer != null,
+                        peerName = resolvedName,
+                        peerBattery = resolvedBattery,
+                        isDirectlyConnected = livePeer != null,
                         messages = conversation,
+                        isRecordingVoice = isRecordingVoice,
+                        recordingSeconds = recordingSeconds,
+                        playingVoiceMessageId = playingVoiceMessageId,
                         onSendMessage = { content ->
                             viewModel.sendChatMessage(route.peerId, content)
+                        },
+                        onStartVoiceRecord = {
+                            viewModel.startVoiceRecording(route.peerId)
+                        },
+                        onStopAndSendVoice = {
+                            viewModel.stopAndSendVoiceMemo(route.peerId)
+                        },
+                        onCancelVoiceRecord = {
+                            viewModel.cancelVoiceRecording()
+                        },
+                        onTogglePlayVoice = { msgId, rawVoice ->
+                            viewModel.togglePlayVoiceMemo(msgId, rawVoice)
                         },
                         onNavigateBack = { popBack() }
                     )

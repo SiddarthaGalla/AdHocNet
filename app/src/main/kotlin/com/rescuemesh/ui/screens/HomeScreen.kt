@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Warning
@@ -73,6 +74,7 @@ fun HomeScreen(
     onNavigateToDiscovery: () -> Unit,
     onNavigateToSos: () -> Unit,
     onNavigateToTopology: () -> Unit,
+    onNavigateToRadar: () -> Unit = {},
     onNavigateToChat: (peerId: String) -> Unit,
     onNavigateToSettings: () -> Unit,
     onNavigateToMessageDetails: (messageId: String) -> Unit
@@ -92,22 +94,47 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Left Pill Button: "Scan Peers"
-                PillButton(
-                    text = "Scan Peers",
-                    onClick = onNavigateToDiscovery,
-                    backgroundColor = MeshSurfaceElevated,
-                    textColor = TextWhite,
-                    borderColor = MeshBorder,
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.WifiTethering,
-                            contentDescription = "Scan",
-                            tint = AccentMint,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                )
+                // Left Pill Buttons: "Scan Peers" & "Radar"
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
+                ) {
+                    PillButton(
+                        text = "Scan Peers",
+                        onClick = onNavigateToDiscovery,
+                        backgroundColor = MeshSurfaceElevated,
+                        textColor = TextWhite,
+                        borderColor = MeshBorder,
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.WifiTethering,
+                                contentDescription = "Scan",
+                                tint = AccentMint,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    PillButton(
+                        text = "Radar",
+                        onClick = onNavigateToRadar,
+                        backgroundColor = MeshSurfaceElevated,
+                        textColor = AccentMint,
+                        borderColor = MeshBorder,
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Default.GpsFixed,
+                                contentDescription = "Offline Radar",
+                                tint = AccentMint,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
+                    )
+                }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // Notification Icon with badge
@@ -402,8 +429,15 @@ fun HomeScreen(
                                 } else {
                                     message.content
                                 }
+                                val cleanPreview = if (com.rescuemesh.utils.AudioVoiceManager.isVoicePayload(previewContent)) {
+                                    "🎙️ Voice Memo (${com.rescuemesh.utils.AudioVoiceManager.parseVoiceDuration(previewContent)}s)"
+                                } else if (message.latitude != null && message.longitude != null) {
+                                    "$previewContent · 📍 GPS"
+                                } else {
+                                    previewContent
+                                }
                                 Text(
-                                    text = previewContent,
+                                    text = cleanPreview,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = TextMuted,
                                     maxLines = 1,

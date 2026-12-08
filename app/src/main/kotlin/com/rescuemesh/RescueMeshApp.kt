@@ -8,8 +8,10 @@ import com.rescuemesh.domain.routing.RoutingEngine
 import com.rescuemesh.network.nearby.NearbyConnectionsManager
 import com.rescuemesh.network.transport.TransportManager
 import com.rescuemesh.network.wifidirect.WifiDirectManager
+import com.rescuemesh.utils.AudioVoiceManager
 import com.rescuemesh.utils.DeviceMonitor
 import com.rescuemesh.utils.EmergencyNotificationManager
+import com.rescuemesh.utils.OfflineLocationProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -22,6 +24,10 @@ class RescueMeshApp : Application() {
     lateinit var repository: RescueMeshRepository
         private set
     lateinit var deviceMonitor: DeviceMonitor
+        private set
+    lateinit var offlineLocationProvider: OfflineLocationProvider
+        private set
+    lateinit var audioVoiceManager: AudioVoiceManager
         private set
     lateinit var notificationManager: EmergencyNotificationManager
         private set
@@ -48,6 +54,8 @@ class RescueMeshApp : Application() {
         identityManager = IdentityManager(this)
         repository = RescueMeshRepository(this)
         deviceMonitor = DeviceMonitor(this).apply { start() }
+        offlineLocationProvider = OfflineLocationProvider(this).apply { start() }
+        audioVoiceManager = AudioVoiceManager(this, applicationScope)
         notificationManager = EmergencyNotificationManager(this)
 
         nearbyManager = NearbyConnectionsManager(this, applicationScope)
@@ -68,6 +76,7 @@ class RescueMeshApp : Application() {
             repository = repository,
             notificationManager = notificationManager,
             deviceMonitor = deviceMonitor,
+            offlineLocationProvider = offlineLocationProvider,
             scope = applicationScope
         )
 

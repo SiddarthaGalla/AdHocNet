@@ -24,13 +24,19 @@ class MainActivity : ComponentActivity() {
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
+        val fineGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (fineGranted) {
+            RescueMeshApp.instance.offlineLocationProvider.start()
+        }
         val allGranted = permissions.entries.all { it.value }
         if (allGranted) {
             startMeshService()
         } else {
+            startMeshService()
             Toast.makeText(
                 this,
-                "RescueMesh requires wireless permissions to discover nearby peers.",
+                "Grant wireless, GPS & microphone permissions for full mesh, radar, and voice features.",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -83,17 +89,22 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Location is needed for Wi-Fi / BLE discovery on Android
+        // Location is needed for Wi-Fi / BLE discovery and offline GPS SOS coordinates
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             permissionsToRequest.add(Manifest.permission.ACCESS_FINE_LOCATION)
         }
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             permissionsToRequest.add(Manifest.permission.ACCESS_COARSE_LOCATION)
         }
+        // Microphone permission for Push-to-Talk Offline Voice Notes
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            permissionsToRequest.add(Manifest.permission.RECORD_AUDIO)
+        }
 
         if (permissionsToRequest.isNotEmpty()) {
             permissionLauncher.launch(permissionsToRequest.toTypedArray())
         } else {
+            RescueMeshApp.instance.offlineLocationProvider.start()
             startMeshService()
         }
     }

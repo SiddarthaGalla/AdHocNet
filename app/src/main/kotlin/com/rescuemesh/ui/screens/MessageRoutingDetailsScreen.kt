@@ -164,6 +164,13 @@ fun MessageRoutingDetailsScreen(
                         DetailRow("Hop Count", "${message.hopCount} hop(s)")
                         DetailRow("Remaining TTL", "${message.ttl}")
                         DetailRow("Delivery State", message.deliveryStatus)
+                        if (message.latitude != null && message.longitude != null) {
+                            val alt = message.altitude?.let { " (Elev ${it.toInt()}m)" } ?: ""
+                            DetailRow(
+                                "Offline GPS",
+                                "${String.format("%.5f, %.5f", message.latitude, message.longitude)}$alt"
+                            )
+                        }
                     }
                 }
 
@@ -271,8 +278,13 @@ fun MessageRoutingDetailsScreen(
                     } else {
                         message.content
                     }
+                    val readablePayload = if (com.rescuemesh.utils.AudioVoiceManager.isVoicePayload(displayContent)) {
+                        "🎙️ Encrypted Push-to-Talk Voice Memo (${com.rescuemesh.utils.AudioVoiceManager.parseVoiceDuration(displayContent)}s)"
+                    } else {
+                        displayContent
+                    }
                     Text(
-                        text = displayContent,
+                        text = readablePayload,
                         style = MaterialTheme.typography.bodyLarge,
                         color = TextWhite,
                         fontSize = 16.sp

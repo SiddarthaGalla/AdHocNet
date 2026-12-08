@@ -22,6 +22,9 @@ public class MessageEntity {
     public String routeHistoryJson;
     public String deliveryStatus;
     public boolean isIncoming;
+    public Double latitude;
+    public Double longitude;
+    public Double altitude;
 
     public MessageEntity(
             @NonNull String messageId,
@@ -37,7 +40,10 @@ public class MessageEntity {
             String lastForwardedBy,
             String routeHistoryJson,
             String deliveryStatus,
-            boolean isIncoming
+            boolean isIncoming,
+            Double latitude,
+            Double longitude,
+            Double altitude
     ) {
         this.messageId = messageId;
         this.senderId = senderId;
@@ -53,5 +59,8 @@ public class MessageEntity {
         this.routeHistoryJson = routeHistoryJson;
         this.deliveryStatus = deliveryStatus;
         this.isIncoming = isIncoming;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.altitude = altitude;
     }
 }

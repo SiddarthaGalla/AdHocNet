@@ -69,7 +69,10 @@ class RescueMeshRepository(context: Context) {
             message.lastForwardedBy,
             json.encodeToString(message.routeHistory),
             status.name,
-            isIncoming
+            isIncoming,
+            message.latitude,
+            message.longitude,
+            message.altitude
         )
         messageDao.insertMessage(entity)
         refreshAll()
@@ -93,16 +96,20 @@ class RescueMeshRepository(context: Context) {
     }
 
     suspend fun recordPeer(peer: PeerDevice) = withContext(Dispatchers.IO) {
+        val existing = peerDeviceDao.getPeerById(peer.deviceId)
         val entity = PeerDeviceEntity(
             peer.deviceId,
             peer.endpointId,
             peer.displayName,
             peer.nickname,
-            peer.batteryPercent,
+            if (peer.batteryPercent >= 0) peer.batteryPercent else (existing?.batteryPercent ?: -1),
             peer.connectionState.name,
             peer.transportType.name,
             peer.hopDistance,
-            peer.lastSeenTimestamp
+            peer.lastSeenTimestamp,
+            peer.latitude ?: existing?.latitude,
+            peer.longitude ?: existing?.longitude,
+            peer.altitude ?: existing?.altitude
         )
         peerDeviceDao.insertOrUpdatePeer(entity)
         refreshAll()
@@ -116,6 +123,13 @@ class RescueMeshRepository(context: Context) {
     suspend fun updatePeerBattery(deviceId: String, batteryPercent: Int) = withContext(Dispatchers.IO) {
         peerDeviceDao.updateBattery(deviceId, batteryPercent)
         refreshAll()
+    }
+
+    suspend fun updatePeerLocation(deviceId: String, latitude: Double?, longitude: Double?, altitude: Double?) = withContext(Dispatchers.IO) {
+        if (latitude != null && longitude != null) {
+            peerDeviceDao.updateLocation(deviceId, latitude, longitude, altitude, System.currentTimeMillis())
+            refreshAll()
+        }
     }
 
     suspend fun getConnectedPeers(): List<PeerDeviceEntity> = withContext(Dispatchers.IO) {

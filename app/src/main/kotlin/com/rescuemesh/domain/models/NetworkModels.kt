@@ -7,10 +7,12 @@ import kotlinx.serialization.Serializable
  */
 enum class MessageType {
     CHAT,
+    VOICE_MEMO,
     EMERGENCY_SOS,
     ROUTING_ANNOUNCE,
     DELIVERY_ACK,
     BATTERY_INFO,
+    LOCATION_BEACON,
     TOPOLOGY_EXCHANGE
 }
 
@@ -68,7 +70,10 @@ data class PeerDevice(
     val transportType: TransportType = TransportType.NEARBY_CONNECTIONS,
     val hopDistance: Int = 1,
     val lastSeenTimestamp: Long = System.currentTimeMillis(),
-    val rssiOrSignal: String = "Good"
+    val rssiOrSignal: String = "Good",
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val altitude: Double? = null
 )
 
 /**
@@ -88,7 +93,11 @@ data class NetworkMessage(
     val hopCount: Int = 0,
     val lastForwardedBy: String = "",
     val routeHistory: List<String> = emptyList(),
-    val ackForMessageId: String? = null
+    val ackForMessageId: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val altitude: Double? = null,
+    val senderBattery: Int = -1
 ) {
     companion object {
         const val BROADCAST_DESTINATION = "BROADCAST"

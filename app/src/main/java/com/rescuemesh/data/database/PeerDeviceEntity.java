@@ -17,6 +17,9 @@ public class PeerDeviceEntity {
     public String transportType;
     public int hopDistance;
     public long lastSeenTimestamp;
+    public Double latitude;
+    public Double longitude;
+    public Double altitude;
 
     public PeerDeviceEntity(
             @NonNull String deviceId,
@@ -27,7 +30,10 @@ public class PeerDeviceEntity {
             String connectionState,
             String transportType,
             int hopDistance,
-            long lastSeenTimestamp
+            long lastSeenTimestamp,
+            Double latitude,
+            Double longitude,
+            Double altitude
     ) {
         this.deviceId = deviceId;
         this.endpointId = endpointId;
@@ -38,5 +44,8 @@ public class PeerDeviceEntity {
         this.transportType = transportType;
         this.hopDistance = hopDistance;
         this.lastSeenTimestamp = lastSeenTimestamp;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.altitude = altitude;
     }
 }

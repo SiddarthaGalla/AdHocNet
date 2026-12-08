@@ -26,6 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.GpsFixed
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -62,10 +64,13 @@ import com.rescuemesh.ui.theme.MeshSurfaceElevated
 import com.rescuemesh.ui.theme.TextMuted
 import com.rescuemesh.ui.theme.TextSubtle
 import com.rescuemesh.ui.theme.TextWhite
+import com.rescuemesh.utils.OfflineLocation
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SosEmergencyScreen(
+    localLocation: OfflineLocation,
+    onRefreshGps: () -> Unit,
     onBroadcastSos: (category: String, note: String) -> Unit,
     onNavigateBack: () -> Unit
 ) {
@@ -149,7 +154,73 @@ fun SosEmergencyScreen(
             color = TextMuted
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Offline GPS Telemetry Card (auto-attached to SOS without internet)
+        MeshCard(
+            borderColor = if (localLocation.hasFix) AccentMint.copy(alpha = 0.6f) else MeshBorder
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.GpsFixed,
+                        contentDescription = "Offline GPS",
+                        tint = if (localLocation.hasFix) AccentMint else AccentEmergency,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column {
+                        Text(
+                            text = if (localLocation.hasFix) "Offline GPS Locked (Auto-Attached)" else "Acquiring Offline GPS Satellites...",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = TextWhite,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        val detailText = if (localLocation.hasFix && localLocation.latitude != null && localLocation.longitude != null) {
+                            val elev = localLocation.altitudeMeters?.let { " · Elev: ${it.toInt()}m" } ?: ""
+                            val acc = localLocation.accuracyMeters?.let { " (±${it.toInt()}m)" } ?: ""
+                            "${String.format("%.5f, %.5f", localLocation.latitude, localLocation.longitude)}$elev$acc"
+                        } else {
+                            "Works 100% offline via hardware GPS without internet"
+                        }
+                        Text(
+                            text = detailText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (localLocation.hasFix) AccentMint else TextSubtle,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+
+                IconButton(
+                    onClick = onRefreshGps,
+                    modifier = Modifier
+                        .size(34.dp)
+                        .background(MeshSurfaceElevated, CircleShape)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = "Refresh GPS",
+                        tint = AccentMint,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
 
         // Center Pulsing SOS Button
         Box(
@@ -298,8 +369,13 @@ fun SosEmergencyScreen(
                 )
             },
             text = {
+                val gpsConfirm = if (localLocation.hasFix) {
+                    "\n\nAttached Offline GPS: ${localLocation.formatCoordinates()}"
+                } else {
+                    "\n\n(No GPS fix yet — alert will broadcast without coordinates)"
+                }
                 Text(
-                    text = "This will broadcast a high-priority ${selectedCategory.label} alert across all physical devices in the mesh with vibration and emergency alarms. Proceed?",
+                    text = "This will broadcast a high-priority ${selectedCategory.label} alert across all physical devices in the mesh with vibration and emergency alarms.$gpsConfirm\n\nProceed?",
                     color = TextWhite
                 )
             },

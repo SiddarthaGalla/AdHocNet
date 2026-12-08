@@ -263,13 +263,29 @@ fun EmergencyMessagingScreen(
                         } else {
                             msg.content
                         }
+                        val formattedBody = if (com.rescuemesh.utils.AudioVoiceManager.isVoicePayload(displayContent)) {
+                            "🎙️ Voice Memo (${com.rescuemesh.utils.AudioVoiceManager.parseVoiceDuration(displayContent)}s) · Tap Chat to play"
+                        } else {
+                            displayContent
+                        }
 
                         Text(
-                            text = displayContent,
+                            text = formattedBody,
                             style = MaterialTheme.typography.bodyLarge,
                             color = TextWhite,
                             fontSize = 15.sp
                         )
+
+                        if (msg.latitude != null && msg.longitude != null) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            val elev = msg.altitude?.let { " · Elev ${it.toInt()}m" } ?: ""
+                            Text(
+                                text = "📍 Offline GPS: ${String.format("%.5f, %.5f", msg.latitude, msg.longitude)}$elev",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = AccentMint,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
 
                         Spacer(modifier = Modifier.height(10.dp))
 
@@ -307,6 +323,16 @@ fun EmergencyMessagingScreen(
                             }
 
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = "Chat",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = AccentMint,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier
+                                        .clickable { onNavigateToChat(msg.senderId) }
+                                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "Inspect Route",
                                     style = MaterialTheme.typography.bodySmall,

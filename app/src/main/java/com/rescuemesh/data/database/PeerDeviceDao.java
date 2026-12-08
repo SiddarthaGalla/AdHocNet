@@ -27,6 +27,9 @@ public interface PeerDeviceDao {
     @Query("UPDATE peer_devices SET batteryPercent = :battery WHERE deviceId = :deviceId")
     void updateBattery(String deviceId, int battery);
 
+    @Query("UPDATE peer_devices SET latitude = :latitude, longitude = :longitude, altitude = :altitude, lastSeenTimestamp = :timestamp WHERE deviceId = :deviceId")
+    void updateLocation(String deviceId, Double latitude, Double longitude, Double altitude, long timestamp);
+
     @Query("SELECT COUNT(*) FROM peer_devices")
     int getTotalDiscoveredCount();
 

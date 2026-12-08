@@ -13,7 +13,7 @@ import androidx.room.RoomDatabase;
         ConnectionHistoryEntity.class,
         NetworkMetricEntity.class
     },
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 public abstract class RescueMeshDatabase extends RoomDatabase {

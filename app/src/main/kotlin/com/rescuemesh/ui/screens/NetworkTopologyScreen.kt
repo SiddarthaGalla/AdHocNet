@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
@@ -58,7 +59,8 @@ fun NetworkTopologyScreen(
     edges: Set<Pair<String, String>>,
     routes: List<RouteEntry>,
     onNavigateBack: () -> Unit,
-    onNavigateToChat: (peerId: String) -> Unit
+    onNavigateToChat: (peerId: String) -> Unit,
+    onNavigateToRadar: () -> Unit = {}
 ) {
     var selectedNodeId by remember { mutableStateOf<String?>(null) }
 
@@ -120,22 +122,52 @@ fun NetworkTopologyScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
-        Text(
-            text = "Real-Time Mesh Topology Graph",
-            style = MaterialTheme.typography.headlineMedium,
-            color = TextWhite,
-            fontWeight = FontWeight.Bold
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 10.dp)
+            ) {
+                Text(
+                    text = "Real-Time Mesh Graph",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = TextWhite,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "Battery-aware routing (<15% protected). Tap node to inspect.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
 
-        Text(
-            text = "Generated from active discovered & connected peers. Tap any node to inspect hop distance.",
-            style = MaterialTheme.typography.bodySmall,
-            color = TextMuted
-        )
+            PillButton(
+                text = "Radar Grid",
+                onClick = onNavigateToRadar,
+                backgroundColor = AccentMint,
+                textColor = com.rescuemesh.ui.theme.OnAccentMint,
+                icon = {
+                    Icon(
+                        imageVector = Icons.Default.GpsFixed,
+                        contentDescription = "Tactical Radar",
+                        tint = com.rescuemesh.ui.theme.OnAccentMint,
+                        modifier = Modifier.size(15.dp)
+                    )
+                }
+            )
+        }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         // Topology Interactive Canvas Box
         Box(
@@ -200,11 +232,17 @@ fun NetworkTopologyScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         if (selectedPeer.batteryPercent > 0) {
+                            val isLowBat = selectedPeer.batteryPercent < 15
                             Text(
-                                text = "Reported Battery: ${selectedPeer.batteryPercent}%",
+                                text = if (isLowBat) {
+                                    "Battery: ${selectedPeer.batteryPercent}% (Protected from relay)"
+                                } else {
+                                    "Reported Battery: ${selectedPeer.batteryPercent}%"
+                                },
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextMuted,
-                                maxLines = 1
+                                color = if (isLowBat) com.rescuemesh.ui.theme.AccentEmergency else TextMuted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }

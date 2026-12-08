@@ -7,6 +7,7 @@ import com.rescuemesh.analytics.NetworkAnalyticsState
 import com.rescuemesh.data.database.ConnectionHistoryEntity
 import com.rescuemesh.data.database.ForwardingHistoryEntity
 import com.rescuemesh.data.database.MessageEntity
+import com.rescuemesh.data.database.PeerDeviceEntity
 import com.rescuemesh.domain.models.MessageType
 import com.rescuemesh.domain.models.NetworkMessage
 import com.rescuemesh.domain.models.PeerDevice
@@ -14,11 +15,10 @@ import com.rescuemesh.domain.models.TransportType
 import com.rescuemesh.domain.models.UserDeviceProfile
 import com.rescuemesh.domain.routing.RouteEntry
 import com.rescuemesh.utils.BatteryStatus
+import com.rescuemesh.utils.OfflineLocation
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class RescueMeshViewModel : ViewModel() {
@@ -28,18 +28,23 @@ class RescueMeshViewModel : ViewModel() {
     private val transportManager = app.transportManager
     private val routingEngine = app.routingEngine
     private val deviceMonitor = app.deviceMonitor
+    private val offlineLocationProvider = app.offlineLocationProvider
+    private val audioVoiceManager = app.audioVoiceManager
     private val analyticsManager = app.analyticsManager
 
     // User Profile
     private val _profile = MutableStateFlow(identityManager.getProfile())
     val profile: StateFlow<UserDeviceProfile> = _profile.asStateFlow()
 
-    // Battery
+    // Battery & Offline GPS
     val batteryState: StateFlow<BatteryStatus> = deviceMonitor.batteryState
+    val locationState: StateFlow<OfflineLocation> = offlineLocationProvider.locationState
 
-    // Connected & Discovered Peers
+    // Connected, Discovered & Persisted Peers
     val connectedPeers: StateFlow<Map<String, PeerDevice>> = transportManager.connectedPeers
     val discoveredPeers: StateFlow<Map<String, PeerDevice>> = transportManager.discoveredPeers
+    val knownPeers: StateFlow<List<PeerDeviceEntity>> = repository.peersFlow
+    val peerBatteries: StateFlow<Map<String, Int>> = routingEngine.peerBatteries
 
     // Advertising & Discovery states
     val isAdvertising: StateFlow<Boolean> = app.nearbyManager.isAdvertising
@@ -56,6 +61,11 @@ class RescueMeshViewModel : ViewModel() {
     val emergencyMessages: StateFlow<List<MessageEntity>> = repository.emergencyMessagesFlow
     val forwardingHistory: StateFlow<List<ForwardingHistoryEntity>> = repository.forwardingRecordsFlow
     val connectionHistory: StateFlow<List<ConnectionHistoryEntity>> = repository.connectionHistoryFlow
+
+    // Voice Memo State
+    val isRecordingVoice: StateFlow<Boolean> = audioVoiceManager.isRecording
+    val recordingSeconds: StateFlow<Int> = audioVoiceManager.recordingSeconds
+    val playingVoiceMessageId: StateFlow<String?> = audioVoiceManager.playingMessageId
 
     // Analytics
     val analyticsState: StateFlow<NetworkAnalyticsState> = analyticsManager.analyticsState
@@ -114,6 +124,12 @@ class RescueMeshViewModel : ViewModel() {
         transportManager.start(p.displayName, p.deviceId)
     }
 
+    fun refreshOfflineLocation() {
+        offlineLocationProvider.start()
+        offlineLocationProvider.refreshLastKnown()
+        routingEngine.broadcastLocationBeacon()
+    }
+
     fun sendChatMessage(destinationId: String, content: String) {
         viewModelScope.launch {
             val ttl = _profile.value.defaultTtl
@@ -124,6 +140,43 @@ class RescueMeshViewModel : ViewModel() {
                 customTtl = ttl
             )
         }
+    }
+
+    fun startVoiceRecording(destinationId: String): Boolean {
+        return audioVoiceManager.startRecording { maxDurationPayload ->
+            if (maxDurationPayload != null) {
+                viewModelScope.launch {
+                    val ttl = _profile.value.defaultTtl
+                    routingEngine.sendOutgoingMessage(
+                        destinationId = destinationId,
+                        content = maxDurationPayload.encodedMessage,
+                        messageType = MessageType.VOICE_MEMO,
+                        customTtl = ttl
+                    )
+                }
+            }
+        }
+    }
+
+    fun stopAndSendVoiceMemo(destinationId: String) {
+        val payload = audioVoiceManager.stopRecording() ?: return
+        viewModelScope.launch {
+            val ttl = _profile.value.defaultTtl
+            routingEngine.sendOutgoingMessage(
+                destinationId = destinationId,
+                content = payload.encodedMessage,
+                messageType = MessageType.VOICE_MEMO,
+                customTtl = ttl
+            )
+        }
+    }
+
+    fun cancelVoiceRecording() {
+        audioVoiceManager.cancelRecording()
+    }
+
+    fun togglePlayVoiceMemo(messageId: String, rawContent: String) {
+        audioVoiceManager.togglePlayback(messageId, rawContent)
     }
 
     fun broadcastEmergencySos(category: String, note: String) {

@@ -280,8 +280,13 @@ fun MessageHistoryScreen(
                             } else {
                                 msg.content
                             }
+                            val readableContent = if (com.rescuemesh.utils.AudioVoiceManager.isVoicePayload(displayContent)) {
+                                "🎙️ Voice Memo (${com.rescuemesh.utils.AudioVoiceManager.parseVoiceDuration(displayContent)}s)"
+                            } else {
+                                displayContent
+                            }
                             Text(
-                                text = displayContent,
+                                text = readableContent,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = TextMuted,
                                 maxLines = 2,

@@ -77,13 +77,17 @@ class EmergencyNotificationManager(private val context: Context) {
         )
 
         val categoryStr = message.emergencyCategory ?: "GENERAL SOS"
+        val gpsLine = if (message.latitude != null && message.longitude != null) {
+            val altStr = message.altitude?.let { " · Elev ${it.toInt()}m" } ?: ""
+            "\nGPS: ${String.format("%.5f, %.5f", message.latitude, message.longitude)}$altStr"
+        } else ""
         val notification = NotificationCompat.Builder(context, CHANNEL_EMERGENCY)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentTitle("🚨 EMERGENCY SOS: $categoryStr")
-            .setContentText("From ${message.senderName}: ${message.content}")
+            .setContentText("From ${message.senderName}: ${message.content}$gpsLine")
             .setStyle(
                 NotificationCompat.BigTextStyle()
-                    .bigText("From: ${message.senderName} (${message.senderId})\nCategory: $categoryStr\nHops: ${message.hopCount}\n\n${message.content}")
+                    .bigText("From: ${message.senderName} (${message.senderId})\nCategory: $categoryStr\nHops: ${message.hopCount}$gpsLine\n\n${message.content}")
             )
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
@@ -106,10 +110,15 @@ class EmergencyNotificationManager(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val previewText = if (AudioVoiceManager.isVoicePayload(message.content)) {
+            "🎙️ Voice Memo (${AudioVoiceManager.parseVoiceDuration(message.content)}s)"
+        } else {
+            message.content
+        }
         val notification = NotificationCompat.Builder(context, CHANNEL_NORMAL)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("Message from ${message.senderName}")
-            .setContentText(message.content)
+            .setContentText(previewText)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)

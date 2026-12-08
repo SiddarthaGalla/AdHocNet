@@ -36,9 +36,10 @@ class RescueMeshViewModel : ViewModel() {
     private val _profile = MutableStateFlow(identityManager.getProfile())
     val profile: StateFlow<UserDeviceProfile> = _profile.asStateFlow()
 
-    // Battery & Offline GPS
+    // Battery, Offline GPS & Live Compass Heading
     val batteryState: StateFlow<BatteryStatus> = deviceMonitor.batteryState
     val locationState: StateFlow<OfflineLocation> = offlineLocationProvider.locationState
+    val headingDegrees: StateFlow<Float> = offlineLocationProvider.headingDegrees
 
     // Connected, Discovered & Persisted Peers
     val connectedPeers: StateFlow<Map<String, PeerDevice>> = transportManager.connectedPeers
@@ -128,6 +129,16 @@ class RescueMeshViewModel : ViewModel() {
         offlineLocationProvider.start()
         offlineLocationProvider.refreshLastKnown()
         routingEngine.broadcastLocationBeacon()
+    }
+
+    fun startRadarTracking() {
+        offlineLocationProvider.start()
+        offlineLocationProvider.startCompass()
+        routingEngine.broadcastLocationBeacon()
+    }
+
+    fun stopRadarTracking() {
+        offlineLocationProvider.stopCompass()
     }
 
     fun sendChatMessage(destinationId: String, content: String) {

@@ -66,6 +66,7 @@ fun RescueMeshNavHost(
     val profile by viewModel.profile.collectAsState()
     val batteryState by viewModel.batteryState.collectAsState()
     val locationState by viewModel.locationState.collectAsState()
+    val headingDegrees by viewModel.headingDegrees.collectAsState()
     val connectedPeersMap by viewModel.connectedPeers.collectAsState()
     val discoveredPeersMap by viewModel.discoveredPeers.collectAsState()
     val knownPeers by viewModel.knownPeers.collectAsState()
@@ -235,9 +236,12 @@ fun RescueMeshNavHost(
                         selfId = profile.deviceId,
                         selfName = profile.nickname,
                         localLocation = locationState,
+                        headingDegrees = headingDegrees,
                         connectedPeers = connectedList,
                         knownPeers = knownPeers,
                         emergencyMessages = emergencyMessages,
+                        onStartTracking = { viewModel.startRadarTracking() },
+                        onStopTracking = { viewModel.stopRadarTracking() },
                         onRefreshGps = { viewModel.refreshOfflineLocation() },
                         onNavigateBack = { popBack() },
                         onNavigateToChat = { peerId -> navigateTo(ScreenRoute.Chat(peerId)) }
